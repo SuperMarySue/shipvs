@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Explorer - 2D Space Exploration Game</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+        #game-container {
+            position: relative;
+        }
+        #game-canvas {
+            display: block;
+            background: #000011;
+            border: 2px solid #00ffff;
+            position: relative;
+            z-index: 1;
+        }
+        #game-ui {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            color: white;
+            font-size: 14px;
+            z-index: 2;
+            background: transparent;
+        }
+        .ui-panel {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #00ffff;
+        }
+        #top-ui {
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        #left-ui {
+            left: 10px;
+            top: 80px;
+            width: 150px;
+        }
+        #right-ui {
+            right: 10px;
+            top: 80px;
+            width: 150px;
+        }
+        #bottom-ui {
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+        .bar-container {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            margin: 5px 0;
+            overflow: hidden;
+        }
+        .bar {
+            height: 100%;
+            transition: width 0.3s;
+        }
+        .health-bar { background: linear-gradient(90deg, #ff0000, #ff6600); }
+        .shield-bar { background: linear-gradient(90deg, #0066ff, #00ffff); }
+        .fuel-bar { background: linear-gradient(90deg, #ffcc00, #ff9900); }
+        .weapon-slot {
+            width: 60px;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+        .weapon-slot.active {
+            border-color: #ffff00;
+            box-shadow: 0 0 10px #ffff00;
+        }
+        .minimap {
+            width: 140px;
+            height: 140px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #00ffff;
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+        .minimap-player {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #00ff00;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .minimap-enemy {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ff0000;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .minimap-resource {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #ffff00;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        #start-menu, #pause-menu, #game-over-menu, #victory-menu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            pointer-events: auto;
+            z-index: 100;
+        }
+        .menu-button {
+            padding: 15px 40px;
+            margin: 10px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #0066ff, #00ffff);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            pointer-events: auto;
+            z-index: 101;
+        }
+        .menu-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #00ffff;
+        }
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        <div id="game-ui">
+            <div id="top-ui" class="ui-panel">
+                <div>
+                    <div>Score: <span id="score">0</span></div>
+                    <div>Resources: <span id="resources">0</span>/1000</div>
+                </div>
+                <div>
+                    <div>Galaxy: <span id="galaxy">1</span>/3</div>
+                    <div>Fuel: <span id="fuel">100</span>%</div>
+                </div>
+            </div>
+            
+            <div id="left-ui" class="ui-panel">
+                <div>Health</div>
+                <div class="bar-container">
+                    <div class="bar health-bar" id="health-bar" style="width: 100%"></div>
+                </div>
+                <div>Shield</div>
+                <div class="bar-container">
+                    <div class="bar shield-bar" id="shield-bar" style="width: 100%"></div>
+                </div>
+                <div>Fuel</div>
+                <div class="bar-container">
+                    <div class="bar fuel-bar" id="fuel-bar" style="width: 100%"></div>
+                </div>
+            </div>
+            
+            <div id="right-ui" class="ui-panel">
+                <div>Mini Map</div>
+                <div class="minimap" id="minimap">
+                    <div class="minimap-player" id="minimap-player"></div>
+                </div>
+            </div>
+            
+            <div id="bottom-ui">
+                <div class="weapon-slot active" id="weapon-1">
+                    <div>Laser</div>
+                    <div>[1]</div>
+                </div>
+                <div class="weapon-slot" id="weapon-2">
+                    <div>Missile</div>
+                    <div>[2]</div>
+                </div>
+            </div>
+            
+            <div id="start-menu">
+                <h1>SPACE EXPLORER</h1>
+                <p>Explore the unknown galaxy!</p>
+                <button class="menu-button" id="start-button">START GAME</button>
+                <button class="menu-button" id="settings-button">SETTINGS</button>
+            </div>
+            
+            <div id="pause-menu" class="hidden">
+                <h1>PAUSED</h1>
+                <button class="menu-button" id="resume-button">RESUME</button>
+                <button class="menu-button" id="restart-button">RESTART</button>
+            </div>
+            
+            <div id="game-over-menu" class="hidden">
+                <h1>GAME OVER</h1>
+                <p>Final Score: <span id="final-score">0</span></p>
+                <button class="menu-button" id="retry-button">TRY AGAIN</button>
+            </div>
+            
+            <div id="victory-menu" class="hidden">
+                <h1>VICTORY!</h1>
+                <p>You have explored the Unknown Border!</p>
+                <p>Final Score: <span id="victory-score">0</span></p>
+                <button class="menu-button" id="play-again-button">PLAY AGAIN</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="src/game.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing game...');
+            try {
+                new SpaceExplorerGame();
+                console.log('Game initialized successfully!');
+            } catch (e) {
+                console.error('Game init error:', e);
+            }
+        });
+    </script>
+</body>
+</html>
