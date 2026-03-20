@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Canvas Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #333;
+            color: white;
+            font-family: Arial;
+        }
+        #test-canvas {
+            border: 2px solid #00ff00;
+            background: #000;
+        }
+        #log {
+            margin-top: 20px;
+            padding: 10px;
+            background: #222;
+            border: 1px solid #666;
+            height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Canvas Render Test</h1>
+    <canvas id="test-canvas" width="800" height="600"></canvas>
+    <div id="log"></div>
+    
+    <script>
+        function log(message) {
+            document.getElementById('log').innerHTML += message + '<br>';
+            console.log(message);
+        }
+        
+        window.onload = function() {
+            log('Page loaded');
+            
+            const canvas = document.getElementById('test-canvas');
+            log('Canvas element: ' + (canvas ? 'found' : 'NOT found'));
+            
+            const ctx = canvas.getContext('2d');
+            log('2D Context: ' + (ctx ? 'created' : 'FAILED'));
+            
+            if (ctx) {
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(50, 50, 100, 100);
+                log('Drew red rectangle at (50, 50, 100, 100)');
+                
+                ctx.fillStyle = '#00ff00';
+                ctx.beginPath();
+                ctx.arc(400, 300, 50, 0, Math.PI * 2);
+                ctx.fill();
+                log('Drew green circle at (400, 300) radius 50');
+                
+                ctx.fillStyle = '#00ffff';
+                ctx.font = '24px Arial';
+                ctx.fillText('Canvas is working!', 300, 100);
+                log('Drew text');
+            }
+            
+            log('Test complete');
+        };
+    </script>
+</body>
+</html>
