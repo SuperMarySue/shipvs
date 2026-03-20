@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Explorer - 太空探索者</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 50%, #0a0a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .star {
+            position: absolute;
+            background: #ffffff;
+            border-radius: 50%;
+            animation: twinkle 2s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        h1 {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(100, 150, 255, 0.8);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(100, 150, 255, 0.8); }
+            to { text-shadow: 0 0 40px rgba(100, 150, 255, 1), 0 0 60px rgba(100, 150, 255, 0.6); }
+        }
+        
+        .subtitle {
+            font-size: 1.8rem;
+            color: #00ffff;
+            margin-bottom: 50px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+        
+        .version-cards {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 50px;
+        }
+        
+        .card {
+            background: rgba(20, 40, 80, 0.8);
+            border: 2px solid rgba(100, 150, 255, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            width: 350px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(100, 150, 255, 0.8);
+            box-shadow: 0 20px 40px rgba(100, 150, 255, 0.3);
+        }
+        
+        .card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #6496ff;
+        }
+        
+        .card .tech {
+            font-size: 1rem;
+            color: #00ffff;
+            margin-bottom: 20px;
+        }
+        
+        .card p {
+            color: #aaaaaa;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        
+        .card ul {
+            text-align: left;
+            color: #cccccc;
+            margin-bottom: 25px;
+            padding-left: 20px;
+        }
+        
+        .card li {
+            margin-bottom: 8px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #6496ff 0%, #0064ff 100%);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(100, 150, 255, 0.5);
+        }
+        
+        .features {
+            margin-top: 50px;
+            padding: 30px;
+            background: rgba(20, 40, 80, 0.5);
+            border-radius: 20px;
+            max-width: 800px;
+        }
+        
+        .features h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #00ffff;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            text-align: left;
+        }
+        
+        .feature-item {
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+        
+        .feature-item h4 {
+            color: #6496ff;
+            margin-bottom: 8px;
+        }
+        
+        .feature-item p {
+            color: #aaaaaa;
+            font-size: 0.9rem;
+        }
+        
+        .controls {
+            margin-top: 40px;
+            padding: 30px;
+            background: rgba(20, 40, 80, 0.5);
+            border-radius: 20px;
+            max-width: 600px;
+        }
+        
+        .controls h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #00ffff;
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            text-align: left;
+        }
+        
+        .control-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+        
+        .control-key {
+            color: #ffff00;
+            font-weight: bold;
+        }
+        
+        .control-action {
+            color: #aaaaaa;
+        }
+        
+        footer {
+            margin-top: 50px;
+            color: #666666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <h1>SPACE EXPLORER</h1>
+        <p class="subtitle">太空探索者</p>
+        
+        <div class="version-cards">
+            <div class="card" onclick="location.href='phaser_version/index.html'">
+                <h2>Web Version</h2>
+                <p class="tech">Phaser.js + HTML5 Canvas</p>
+                <p>在浏览器中直接游玩，无需安装任何软件。支持所有现代浏览器。</p>
+                <ul>
+                    <li>即时游戏体验</li>
+                    <li>跨平台支持</li>
+                    <li>流畅的Web渲染</li>
+                    <li>响应式设计</li>
+                </ul>
+                <button class="btn">Play Now</button>
+            </div>
+            
+            <div class="card">
+                <h2>Desktop Version</h2>
+                <p class="tech">Python + Pygame</p>
+                <p>本地桌面版本，提供更流畅的性能和更丰富的视觉效果。</p>
+                <ul>
+                    <li>高性能渲染</li>
+                    <li>完整粒子系统</li>
+                    <li>原生桌面体验</li>
+                    <li>需要Python环境</li>
+                </ul>
+                <button class="btn" onclick="showPythonInstructions()">Setup Guide</button>
+            </div>
+        </div>
+        
+        <div class="features">
+            <h3>Game Features</h3>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <h4>Spaceship Control</h4>
+                    <p>Full 360-degree movement with boost and brake mechanics</p>
+                </div>
+                <div class="feature-item">
+                    <h4>Resource System</h4>
+                    <p>Collect ore, fuel, and energy to upgrade your ship</p>
+                </div>
+                <div class="feature-item">
+                    <h4>Enemy AI</h4>
+                    <p>Smart enemies with patrol, chase, attack, and flee states</p>
+                </div>
+                <div class="feature-item">
+                    <h4>Particle Effects</h4>
+                    <p>Thruster flames, explosions, and visual feedback</p>
+                </div>
+                <div class="feature-item">
+                    <h4>Multiple Enemies</h4>
+                    <p>Scouts, fighters, and powerful bosses</p>
+                </div>
+                <div class="feature-item">
+                    <h4>Galaxy Exploration</h4>
+                    <p>Explore 3 galaxies and reach the unknown frontier</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <h3>Controls</h3>
+            <div class="controls-grid">
+                <div class="control-item">
+                    <span class="control-key">WASD / Arrows</span>
+                    <span class="control-action">Move Ship</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">SPACE</span>
+                    <span class="control-action">Fire Weapon</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">SHIFT</span>
+                    <span class="control-action">Boost (uses fuel)</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">CTRL</span>
+                    <span class="control-action">Brake</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">E</span>
+                    <span class="control-action">Interact</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">ESC</span>
+                    <span class="control-action">Pause Game</span>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Space Explorer - A Cross-Platform 2D Space Exploration Game</p>
+        </footer>
+    </div>
+    
+    <div id="pythonModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center;">
+        <div style="background: #142850; padding: 40px; border-radius: 20px; max-width: 600px; text-align: left;">
+            <h2 style="color: #00ffff; margin-bottom: 20px;">Python Version Setup</h2>
+            <p style="color: #aaaaaa; margin-bottom: 20px;">Follow these steps to run the desktop version:</p>
+            <ol style="color: #cccccc; line-height: 2;">
+                <li>Install Python 3.7+ from <a href="https://python.org" style="color: #6496ff;">python.org</a></li>
+                <li>Open terminal in the pygame_version folder</li>
+                <li>Install dependencies: <code style="background: #0a0a1a; padding: 5px 10px; border-radius: 5px;">pip install -r requirements.txt</code></li>
+                <li>Run the game: <code style="background: #0a0a1a; padding: 5px 10px; border-radius: 5px;">python main.py</code></li>
+            </ol>
+            <button class="btn" style="margin-top: 20px;" onclick="document.getElementById('pythonModal').style.display='none'">Close</button>
+        </div>
+    </div>
+    
+    <script>
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 200; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        function showPythonInstructions() {
+            document.getElementById('pythonModal').style.display = 'flex';
+        }
+        
+        createStars();
+    </script>
+</body>
+</html>
